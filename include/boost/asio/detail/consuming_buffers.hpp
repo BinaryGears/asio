@@ -266,6 +266,19 @@ public:
   }
 };
 
+// Single-element arrays can reuse the bare-buffer state machine.
+template <typename Buffer, typename Elem>
+class consuming_buffers<Buffer, boost::array<Elem, 1>,
+    typename boost::array<Elem, 1>::const_iterator>
+  : public consuming_single_buffer<Buffer>
+{
+public:
+  explicit consuming_buffers(const boost::array<Elem, 1>& buffers)
+    : consuming_single_buffer<Buffer>(buffers[0])
+  {
+  }
+};
+
 template <typename Buffer, typename Elem>
 class consuming_buffers<Buffer, boost::array<Elem, 2>,
     typename boost::array<Elem, 2>::const_iterator>
@@ -314,6 +327,18 @@ public:
 private:
   boost::array<Elem, 2> buffers_;
   std::size_t total_consumed_;
+};
+
+template <typename Buffer, typename Elem>
+class consuming_buffers<Buffer, std::array<Elem, 1>,
+    typename std::array<Elem, 1>::const_iterator>
+  : public consuming_single_buffer<Buffer>
+{
+public:
+  explicit consuming_buffers(const std::array<Elem, 1>& buffers)
+    : consuming_single_buffer<Buffer>(buffers[0])
+  {
+  }
 };
 
 template <typename Buffer, typename Elem>
