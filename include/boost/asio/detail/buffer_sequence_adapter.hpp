@@ -535,6 +535,75 @@ private:
   registered_buffer_id registered_id_;
 };
 
+// Keep one-element buffer arrays on the same low-overhead path as bare buffers.
+template <typename Buffer, typename Elem>
+class buffer_sequence_adapter<Buffer, boost::array<Elem, 1>>
+  : buffer_sequence_adapter_base
+{
+public:
+  enum { is_single_buffer = true };
+  enum { is_registered_buffer = false };
+
+  explicit buffer_sequence_adapter(
+      const boost::array<Elem, 1>& buffer_sequence)
+  {
+    init_native_buffer(buffer_, Buffer(buffer_sequence[0]));
+    total_buffer_size_ = buffer_sequence[0].size();
+  }
+
+  native_buffer_type* buffers()
+  {
+    return &buffer_;
+  }
+
+  std::size_t count() const
+  {
+    return 1;
+  }
+
+  std::size_t total_size() const
+  {
+    return total_buffer_size_;
+  }
+
+  registered_buffer_id registered_id() const
+  {
+    return registered_buffer_id();
+  }
+
+  bool all_empty() const
+  {
+    return total_buffer_size_ == 0;
+  }
+
+  static bool all_empty(const boost::array<Elem, 1>& buffer_sequence)
+  {
+    return buffer_sequence[0].size() == 0;
+  }
+
+  static void validate(const boost::array<Elem, 1>& buffer_sequence)
+  {
+    buffer_sequence[0].data();
+  }
+
+  static Buffer first(const boost::array<Elem, 1>& buffer_sequence)
+  {
+    return Buffer(buffer_sequence[0]);
+  }
+
+  enum { linearisation_storage_size = 1 };
+
+  static Buffer linearise(const boost::array<Elem, 1>& buffer_sequence,
+      const Buffer&)
+  {
+    return Buffer(buffer_sequence[0]);
+  }
+
+private:
+  native_buffer_type buffer_;
+  std::size_t total_buffer_size_;
+};
+
 template <typename Buffer, typename Elem>
 class buffer_sequence_adapter<Buffer, boost::array<Elem, 2>>
   : buffer_sequence_adapter_base
@@ -608,6 +677,74 @@ public:
 
 private:
   native_buffer_type buffers_[2];
+  std::size_t total_buffer_size_;
+};
+
+template <typename Buffer, typename Elem>
+class buffer_sequence_adapter<Buffer, std::array<Elem, 1>>
+  : buffer_sequence_adapter_base
+{
+public:
+  enum { is_single_buffer = true };
+  enum { is_registered_buffer = false };
+
+  explicit buffer_sequence_adapter(
+      const std::array<Elem, 1>& buffer_sequence)
+  {
+    init_native_buffer(buffer_, Buffer(buffer_sequence[0]));
+    total_buffer_size_ = buffer_sequence[0].size();
+  }
+
+  native_buffer_type* buffers()
+  {
+    return &buffer_;
+  }
+
+  std::size_t count() const
+  {
+    return 1;
+  }
+
+  std::size_t total_size() const
+  {
+    return total_buffer_size_;
+  }
+
+  registered_buffer_id registered_id() const
+  {
+    return registered_buffer_id();
+  }
+
+  bool all_empty() const
+  {
+    return total_buffer_size_ == 0;
+  }
+
+  static bool all_empty(const std::array<Elem, 1>& buffer_sequence)
+  {
+    return buffer_sequence[0].size() == 0;
+  }
+
+  static void validate(const std::array<Elem, 1>& buffer_sequence)
+  {
+    buffer_sequence[0].data();
+  }
+
+  static Buffer first(const std::array<Elem, 1>& buffer_sequence)
+  {
+    return Buffer(buffer_sequence[0]);
+  }
+
+  enum { linearisation_storage_size = 1 };
+
+  static Buffer linearise(const std::array<Elem, 1>& buffer_sequence,
+      const Buffer&)
+  {
+    return Buffer(buffer_sequence[0]);
+  }
+
+private:
+  native_buffer_type buffer_;
   std::size_t total_buffer_size_;
 };
 
